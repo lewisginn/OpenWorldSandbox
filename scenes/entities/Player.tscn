@@ -1,0 +1,80 @@
+[gd_scene load_steps=9 format=3 uid="uid://player_scene"]
+
+[ext_resource type="Script" path="res://scripts/core/entities/BaseEntity.gd"            id="1_baseent"]
+[ext_resource type="Script" path="res://scripts/client/LocalPlayer.gd"                  id="2_localpl"]
+[ext_resource type="Script" path="res://scripts/core/entities/components/MovementComponent.gd" id="3_movecomp"]
+[ext_resource type="Script" path="res://scripts/core/entities/components/HealthComponent.gd"   id="4_healthcomp"]
+[ext_resource type="Script" path="res://scripts/core/entities/components/NetworkSyncComponent.gd" id="5_netsync"]
+
+; ── Collision capsule ─────────────────────────────────────────────────────────
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.38
+height = 1.72
+
+; ── Placeholder mesh (capsule) ────────────────────────────────────────────────
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.38
+height = 1.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_player"]
+albedo_color = Color(0.25, 0.55, 0.9, 1.0)
+
+; ─── Root — CharacterBody3D with BaseEntity script ───────────────────────────
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_baseent")
+entity_type = "player"
+collision_layer = 2
+collision_mask = 1
+
+; ── Body mesh (visible to OTHER players; hidden for first-person self) ─────────
+[node name="PlayerMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_player")
+surface_material_override/0 = SubResource("Mat_player")
+; Offset so bottom of capsule is at y=0 (feet on ground)
+position = Vector3(0.0, 0.86, 0.0)
+
+; ── Physics collision ─────────────────────────────────────────────────────────
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CapsuleShape_player")
+position = Vector3(0.0, 0.86, 0.0)
+
+; ── Camera pivot — rotates on X axis for vertical look ────────────────────────
+[node name="CameraPivot" type="Node3D" parent="."]
+; Eye height: 1.65m above feet
+position = Vector3(0.0, 1.65, 0.0)
+
+; ── First-person camera ───────────────────────────────────────────────────────
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+current = true
+fov = 75.0
+near = 0.05
+
+; ── MovementComponent ─────────────────────────────────────────────────────────
+[node name="MovementComponent" type="Node" parent="."]
+script = ExtResource("3_movecomp")
+walk_speed = 5.0
+sprint_speed = 9.0
+jump_force = 5.0
+gravity = 9.8
+
+; ── HealthComponent ───────────────────────────────────────────────────────────
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_healthcomp")
+max_hp = 100.0
+respawn_time = 5.0
+
+; ── LocalPlayer — processes input, drives camera, sends packets ────────────────
+[node name="LocalPlayer" type="Node" parent="."]
+script = ExtResource("2_localpl")
+mouse_sensitivity = 0.002
+camera_min_pitch = -85.0
+camera_max_pitch = 85.0
+
+; ── NetworkSyncComponent — interpolates remote state; applies corrections ──────
+; is_local is auto-detected in _ready() via entity.is_local_authority().
+[node name="NetworkSyncComponent" type="Node" parent="."]
+script = ExtResource("5_netsync")
+interpolation_delay_ms = 100.0
+max_snapshot_buffer = 24
+teleport_threshold = 10.0
+correction_speed = 0.3

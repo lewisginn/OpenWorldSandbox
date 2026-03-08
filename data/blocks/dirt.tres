@@ -1,0 +1,13 @@
+[gd_resource type="BlockDefinition" load_steps=1 format=3 uid="uid://dirt_block"]
+
+[resource]
+block_name = "dirt"
+display_name = "Dirt"
+is_transparent = false
+emit_light = false
+is_solid = true
+is_collidable = true
+hardness = 0.5
+blast_resistance = 0.5
+drop_item_name = ""
+drop_quantity = 1

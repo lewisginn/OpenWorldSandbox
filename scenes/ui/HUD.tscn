@@ -1,0 +1,177 @@
+[gd_scene load_steps=3 format=3 uid="uid://hud_scene"]
+
+[ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_huds"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.08, 0.08, 0.88)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+; ─── Root ────────────────────────────────────────────────────────────────────
+[node name="HUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_huds")
+
+; ─── Gameplay Overlay ────────────────────────────────────────────────────────
+[node name="GameplayOverlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+; Crosshair — two thin rectangles forming a +
+[node name="Crosshair" type="Control" parent="GameplayOverlay"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="H" type="ColorRect" parent="GameplayOverlay/Crosshair"]
+layout_mode = 1
+anchors_preset = 4
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0.85)
+
+[node name="V" type="ColorRect" parent="GameplayOverlay/Crosshair"]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_right = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0.85)
+
+; FPS / Debug label — top left
+[node name="DebugLabel" type="Label" parent="GameplayOverlay"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 200.0
+offset_bottom = 36.0
+text = "FPS: --"
+modulate = Color(1, 1, 1, 0.7)
+
+; Version label — bottom left
+[node name="VersionLabel" type="Label" parent="GameplayOverlay"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -28.0
+offset_right = 200.0
+offset_bottom = -8.0
+text = "v0.1.0"
+modulate = Color(1, 1, 1, 0.4)
+
+; Controls hint — bottom right
+[node name="ControlsHint" type="Label" parent="GameplayOverlay"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -28.0
+offset_right = -12.0
+offset_bottom = -8.0
+text = "WASD  Move  |  Mouse  Look  |  ESC  Menu"
+horizontal_alignment = 2
+modulate = Color(1, 1, 1, 0.4)
+
+; ─── Pause Menu ───────────────────────────────────────────────────────────────
+[node name="PauseMenu" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+
+; Dim background
+[node name="Dimmer" type="ColorRect" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+mouse_filter = 0
+
+; Centred panel
+[node name="Panel" type="PanelContainer" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -130.0
+offset_right = 140.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="PauseMenu/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+; Title
+[node name="Title" type="Label" parent="PauseMenu/Panel/VBox"]
+layout_mode = 2
+text = "PAUSED"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="Spacer" type="Control" parent="PauseMenu/Panel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 8)
+
+; Resume button
+[node name="BtnResume" type="Button" parent="PauseMenu/Panel/VBox"]
+layout_mode = 2
+text = "Resume"
+custom_minimum_size = Vector2(240, 42)
+
+; Quit button
+[node name="BtnQuit" type="Button" parent="PauseMenu/Panel/VBox"]
+layout_mode = 2
+text = "Quit to Desktop"
+custom_minimum_size = Vector2(240, 42)

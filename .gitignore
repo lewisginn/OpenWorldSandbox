@@ -1,0 +1,41 @@
+# ── Godot 4 ──────────────────────────────────────────────────────────────────
+.godot/
+*.uid
+
+# ── Exports ──────────────────────────────────────────────────────────────────
+builds/
+export/
+*.pck
+*.exe
+*.x86_64
+*.arm64
+*.dmg
+*.app
+*.apk
+*.aab
+# Keep the export_presets.cfg (contains target config, NOT credentials)
+# export_presets.cfg  ← do NOT ignore this
+
+# ── Editor-specific ───────────────────────────────────────────────────────────
+.mono/
+.vscode/
+.idea/
+*.swp
+*~
+
+# ── OS generated ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs & user data ─────────────────────────────────────────────────────────
+logs/
+saves/
+
+# ── Test output ──────────────────────────────────────────────────────────────
+test_results/
+*.coverage
+
+# ── Sensitive ─────────────────────────────────────────────────────────────────
+# Never commit server config with passwords or API keys
+server_config.secret.json

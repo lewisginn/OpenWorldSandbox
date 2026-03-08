@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://main_scene"]
+
+[ext_resource type="Script"       path="res://scripts/Main.gd"              id="1_main"]
+[ext_resource type="Script"       path="res://scripts/server/ServerMain.gd"  id="2_srvmain"]
+[ext_resource type="PackedScene"  path="res://scenes/world/World.tscn"       id="3_world"]
+
+; ─── Root ────────────────────────────────────────────────────────────────────
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+; Server bootstrap — gates itself via GameManager.is_dedicated_server()
+[node name="ServerMain" type="Node" parent="."]
+script = ExtResource("2_srvmain")
+
+; World — always present (server needs it for physics/logic)
+[node name="World" parent="." instance=ExtResource("3_world")]
+
+; UI layer — client only (Main.gd populates it with HUD.tscn)
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 10

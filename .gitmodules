@@ -1,0 +1,6 @@
+[submodule "addons/gut"]
+	path = addons/gut
+	url = https://github.com/bitwes/Gut.git
+[submodule "addons/voxel"]
+	path = addons/voxel
+	url = https://github.com/Zylann/godot_voxel.git

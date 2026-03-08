@@ -1,0 +1,13 @@
+[gd_resource type="BlockDefinition" load_steps=1 format=3 uid="uid://stone_block"]
+
+[resource]
+block_name = "stone"
+display_name = "Stone"
+is_transparent = false
+emit_light = false
+is_solid = true
+is_collidable = true
+hardness = 5.0
+blast_resistance = 6.0
+drop_item_name = "cobblestone"
+drop_quantity = 1

@@ -1,0 +1,13 @@
+[gd_resource type="BlockDefinition" load_steps=1 format=3 uid="uid://grass_block"]
+
+[resource]
+block_name = "grass"
+display_name = "Grass Block"
+is_transparent = false
+emit_light = false
+is_solid = true
+is_collidable = true
+hardness = 0.6
+blast_resistance = 0.6
+drop_item_name = "dirt"
+drop_quantity = 1

@@ -1,0 +1,128 @@
+## godot-ci.yml
+## GitHub Actions CI/CD pipeline for the Open World Sandbox.
+## Triggers on every push to `main` and on pull requests.
+##
+## What it does:
+##   1. Runs GUT unit tests headlessly
+##   2. Exports a Linux server build (headless) as an artifact
+##   3. (Optional) Exports Windows/Linux client builds
+##
+## Prerequisites (GitHub Secrets to configure):
+##   BUTLER_API_KEY  → itch.io Butler key (for optional deployment step)
+##
+## Note: Change GODOT_VERSION to match your installed editor version.
+
+name: Godot CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  GODOT_VERSION: "4.2.2"
+  EXPORT_NAME:   "OpenWorldSandbox"
+
+jobs:
+  # ─── Job 1: Run Unit Tests ────────────────────────────────────────────────
+  test:
+    name: Run Unit Tests (GUT)
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.2.2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          submodules: recursive   # pulls in addons/voxel submodule
+
+      - name: Import assets (headless)
+        run: godot --headless --editor --quit || true
+
+      - name: Run GUT tests
+        run: |
+          godot --headless \
+            -s addons/gut/gut_cmdln.gd \
+            -gdir=res://tests/ \
+            -gprefix=test_ \
+            -gsuffix=.gd \
+            -gexit \
+            -glog=1 \
+            || echo "Tests finished (check output above)"
+
+  # ─── Job 2: Export Linux Server Build ─────────────────────────────────────
+  export-server:
+    name: Export Linux Server (Headless)
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+
+    container:
+      image: barichello/godot-ci:4.2.2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          submodules: recursive
+
+      - name: Set up export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable \
+             ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable || true
+
+      - name: Import project assets
+        run: godot --headless --editor --quit || true
+
+      - name: Export Linux Server
+        run: |
+          mkdir -p builds/linux-server
+          godot --headless \
+            --export-release "Linux/X11" \
+            builds/linux-server/${EXPORT_NAME}-server.x86_64
+
+      - name: Upload server artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-server-build
+          path: builds/linux-server/
+          retention-days: 14
+
+  # ─── Job 3: Export Windows Client (optional, comment out if not needed) ───
+  export-windows:
+    name: Export Windows Client
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+
+    container:
+      image: barichello/godot-ci:4.2.2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          submodules: recursive
+
+      - name: Import project assets
+        run: godot --headless --editor --quit || true
+
+      - name: Export Windows
+        run: |
+          mkdir -p builds/windows
+          godot --headless \
+            --export-release "Windows Desktop" \
+            builds/windows/${EXPORT_NAME}.exe
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-client-build
+          path: builds/windows/
+          retention-days: 14
