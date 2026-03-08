@@ -257,9 +257,9 @@ func test_next_seq_starts_at_one() -> void:
 		"First call to _next_seq() should return 1")
 
 func test_next_seq_increments_monotonically() -> void:
-	var s1 := _sut._next_seq()
-	var s2 := _sut._next_seq()
-	var s3 := _sut._next_seq()
+	var s1 : int = _sut._next_seq()
+	var s2 : int = _sut._next_seq()
+	var s3 : int = _sut._next_seq()
 	assert_true(s1 < s2 and s2 < s3,
 		"_next_seq() should return strictly increasing values")
 

@@ -58,8 +58,9 @@ class MockSession:
 	var entity : BaseEntity = null
 
 ## Minimal stand-in for PlayerSessionManager.
-## broadcast_snapshots() calls get_all_sessions() → iterates sessions → reads .entity.
-class MockSessionManager extends Node:
+## Extends PlayerSessionManager so broadcast_snapshots()'s typed param is satisfied.
+## get_all_sessions() is overridden to return our injected mock sessions.
+class MockSessionManager extends PlayerSessionManager:
 	var _mock_sessions : Array = []
 
 	func add_session(entity: BaseEntity) -> void:
