@@ -219,7 +219,7 @@ func _send_ack(ack_dict: Dictionary) -> void:
 	if seq < 0 or seq not in _pending_edits:
 		return  # Stale or duplicate ACK — ignore
 
-	var edit := _pending_edits[seq]
+	var edit : Dictionary = _pending_edits[seq]
 	_pending_edits.erase(seq)
 
 	if not accepted:

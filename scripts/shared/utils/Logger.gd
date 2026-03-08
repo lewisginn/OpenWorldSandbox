@@ -14,8 +14,8 @@ var _log_path     : String = ""
 
 # ─── Level labels and terminal colours ─────────────────────────────────────────
 const _LABELS := { 0: "DBG", 1: "INF", 2: "WRN", 3: "ERR" }
-const _COLORS := { 0: "\033[37m", 1: "\033[32m", 2: "\033[33m", 3: "\033[31m" }
-const _RESET  := "\033[0m"
+const _COLORS := { 0: "\u001b[37m", 1: "\u001b[32m", 2: "\u001b[33m", 3: "\u001b[31m" }
+const _RESET  := "\u001b[0m"
 
 # ───────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
@@ -42,13 +42,14 @@ func _log(level: int, source: String, msg: String) -> void:
 	if level < current_level:
 		return
 
-	var timestamp := Time.get_datetime_string_from_system(false, true)
-	var label     := _LABELS.get(level, "???")
-	var line      := "[%s][%s][%s] %s" % [timestamp, label, source, msg]
+	var timestamp : String = Time.get_datetime_string_from_system(false, true)
+	var label     : String = _LABELS.get(level, "???")
+	var line      : String = "[%s][%s][%s] %s" % [timestamp, label, source, msg]
 
 	# Coloured console output (stripped in release builds)
 	if OS.is_debug_build():
-		print(_COLORS.get(level, "") + line + _RESET)
+		var color : String = _COLORS.get(level, "")
+		print(color + line + _RESET)
 	else:
 		print(line)
 

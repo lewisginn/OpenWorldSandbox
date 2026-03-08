@@ -169,7 +169,7 @@ func build_ack(accepted: bool, reason: String = "") -> Dictionary:
 #  DEBUG
 # ─────────────────────────────────────────────────────────────────────────────
 func _to_string() -> String:
-	var type_name := EditType.keys()[edit_type] if edit_type < EditType.size() else "UNKNOWN"
+	var type_name : String = EditType.keys()[edit_type] if edit_type < EditType.size() else "UNKNOWN"
 	return "WorldEditPacket[seq=%d peer=%d %s @%s bid=%d]" % [
 		sequence_id, peer_id, type_name, str(world_pos), block_id
 	]
