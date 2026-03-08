@@ -1,6 +1,6 @@
 # PROJECT_ROADMAP.md
 # Open-World Sandbox — Active Development Roadmap
-**Last updated:** 2026-03-07 (Session 3)
+**Last updated:** 2026-03-07 (Session 4)
 **Current phase:** Phase 1 — Minimal Viable Sandbox (MVS)
 
 ---
@@ -52,17 +52,16 @@
 
 ## 🔄 IN PROGRESS / NEXT UP
 
-### Milestone 1.6 — Block Interaction (Raycast) ← **NEXT CODE SESSION**
-- [ ] `BlockInteractionComponent.gd` — raycast from camera to target voxel (~5m reach)
-- [ ] Left-click: send `WorldEditPacket.destroy()` to server
-- [ ] Right-click: send `WorldEditPacket.place()` with held block type
-- [ ] Server validates with `validate_format()` + range check + `WorldManager.set_voxel()`
-- [ ] Server broadcasts edit to all clients via `EventBus.voxel_changed`
-- [ ] Client-side optimistic preview (instant local, revert on rejection)
-- [ ] `tests/test_block_interaction.gd` — GUT tests: raycast packet assembly, validation
-
 ### Milestone 1.3 (Binary Setup) — Flat Voxel World  ← **IMMEDIATE NEXT** (manual)
 > Requires manual steps — cannot be scripted.
+
+### Milestone 2.1 — Inventory System ← **NEXT CODE SESSION**
+- [ ] `InventoryComponent.gd` — item slot array, stack management
+- [ ] `ItemDefinition.tres` resource schema
+- [ ] Hotbar UI in HUD.tscn (slot icons, selected slot highlight)
+- [ ] `BlockInteractionComponent.held_block_id` driven by hotbar selection
+- [ ] Block pickup: destroy drops ItemDrop entity, walk to collect
+- [ ] `tests/test_inventory.gd` — GUT tests: slot management, stack limits
 
 ---
 
@@ -111,14 +110,17 @@
 - [x] Test: snapshot routing with two entities — only correct one receives
 - [x] Test: `_rpc_receive_initial_state()` skips own entity, handles invalid id, no scene
 
-### Milestone 1.6 — Block Interaction
-- [ ] Raycast from camera to target voxel (reach distance ~5m)
-- [ ] Left-click: send `WorldEditPacket.destroy()` to server
-- [ ] Right-click: send `WorldEditPacket.place()` with held block type
-- [ ] Server validates with `validate_format()` + range check + `WorldManager.set_voxel()`
-- [ ] Server broadcasts edit to all clients via `EventBus.voxel_changed`
-- [ ] Client-side optimistic preview (instant local preview, revert on rejection)
-- [ ] Test: dig and place blocks, verify sync between two clients
+### Milestone 1.6 — Block Interaction ✅ (Session: 2026-03-07)
+- [x] `BlockInteractionComponent.gd` — raycast from camera, terrain layer mask, self-exclude
+- [x] Left-click (`break_block`): destroy packet → optimistic preview → server validate/apply
+- [x] Right-click (`place_block`): place packet → optimistic preview → server validate/apply
+- [x] Server: `validate_format()` + identity check + reach distance check + `WorldManager.set_voxel()`
+- [x] `WorldSync._on_server_voxel_changed` → `_rpc_receive_voxel_edit` broadcasts to all clients
+- [x] Client: optimistic preview via local `EventBus.voxel_changed`; ACK revert on rejection
+- [x] Offline (no network) single-player path: bypasses RPC, applies directly
+- [x] `BlockInteractionComponent` added to `Player.tscn`
+- [x] `tests/test_block_interaction.gd` — 38 GUT tests
+- [ ] Runtime test: dig and place blocks, verify sync between two clients (blocked on 1.3 binary)
 
 ---
 

@@ -7,12 +7,16 @@
 ##     announce the new entity spawn to all existing peers.
 ##   • On player disconnect: broadcast despawn to all peers before the
 ##     entity is freed.
+##   • On voxel changed (EventBus.voxel_changed): broadcast the edit to all
+##     connected clients so their terrain meshes update.
 ##
 ## CLIENT responsibilities:
 ##   • Receive snapshot batches → route to each entity's NetworkSyncComponent
 ##     (correction for local player, interpolation for remote players).
 ##   • Receive spawn messages → instantiate remote player entities.
 ##   • Receive despawn messages → free remote player entities.
+##   • Receive voxel edit broadcasts → emit EventBus.voxel_changed locally
+##     so WorldManager._on_voxel_changed() applies the terrain update.
 ##
 ## Autoload name: WorldSync
 ## Load order in project.godot: after EventBus, Registry, GameManager, NetworkManager.
@@ -38,6 +42,12 @@ func _ready() -> void:
 			_player_scene = load(PLAYER_SCENE_PATH)
 		else:
 			Logger.warn("WorldSync", "Player scene not found at: %s" % PLAYER_SCENE_PATH)
+
+	# Server auto-broadcasts every voxel edit to all connected clients.
+	# BlockInteractionComponent (and any other server code) calls
+	# WorldManager.set_voxel() → EventBus.voxel_changed → this handler.
+	if GameManager.is_server():
+		EventBus.voxel_changed.connect(_on_server_voxel_changed)
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  SERVER API  (called by ServerMain)
@@ -249,3 +259,35 @@ func _find_world_node() -> Node3D:
 
 static func _unpack_vector3(d: Dictionary) -> Vector3:
 	return Vector3(d.get("x", 0.0), d.get("y", 0.0), d.get("z", 0.0))
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  VOXEL EDIT BROADCAST  (SERVER → all CLIENTS)
+# ─────────────────────────────────────────────────────────────────────────────
+
+## SERVER: Called automatically when EventBus.voxel_changed fires.
+## Broadcasts the edit to every connected client via reliable RPC.
+## Passing x/y/z as separate ints avoids the Vector3i serialisation quirks
+## that can occur with Godot's built-in RPC type coercion.
+func _on_server_voxel_changed(world_pos: Vector3i, block_id: int, actor_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var peers := multiplayer.get_peers()
+	if peers.is_empty():
+		return
+	for peer_id in peers:
+		rpc_id(peer_id, "_rpc_receive_voxel_edit",
+			world_pos.x, world_pos.y, world_pos.z, block_id, actor_id)
+	Logger.debug("WorldSync",
+		"Broadcast voxel edit (%d,%d,%d) bid=%d actor=%d to %d peers" % [
+			world_pos.x, world_pos.y, world_pos.z, block_id, actor_id, peers.size()
+		])
+
+
+## CLIENT: Receive a voxel edit from the server.
+## Emitting EventBus.voxel_changed causes WorldManager._on_voxel_changed()
+## to call _apply_voxel() and update the terrain mesh locally.
+@rpc("authority", "call_remote", "reliable")
+func _rpc_receive_voxel_edit(x: int, y: int, z: int, block_id: int, actor_id: int) -> void:
+	EventBus.voxel_changed.emit(Vector3i(x, y, z), block_id, actor_id)
+	Logger.debug("WorldSync",
+		"Received voxel edit (%d,%d,%d) bid=%d actor=%d" % [x, y, z, block_id, actor_id])

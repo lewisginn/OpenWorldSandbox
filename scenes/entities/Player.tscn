@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3 uid="uid://player_scene"]
+[gd_scene load_steps=10 format=3 uid="uid://player_scene"]
 
 [ext_resource type="Script" path="res://scripts/core/entities/BaseEntity.gd"            id="1_baseent"]
 [ext_resource type="Script" path="res://scripts/client/LocalPlayer.gd"                  id="2_localpl"]
 [ext_resource type="Script" path="res://scripts/core/entities/components/MovementComponent.gd" id="3_movecomp"]
 [ext_resource type="Script" path="res://scripts/core/entities/components/HealthComponent.gd"   id="4_healthcomp"]
 [ext_resource type="Script" path="res://scripts/core/entities/components/NetworkSyncComponent.gd" id="5_netsync"]
+[ext_resource type="Script" path="res://scripts/core/entities/components/BlockInteractionComponent.gd" id="6_blockint"]
 
 ; ── Collision capsule ─────────────────────────────────────────────────────────
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
@@ -78,3 +79,11 @@ interpolation_delay_ms = 100.0
 max_snapshot_buffer = 24
 teleport_threshold = 10.0
 correction_speed = 0.3
+
+; ── BlockInteractionComponent — raycast break/place, optimistic preview ────────
+; Only activates on the locally-controlled peer; no-ops for remote players.
+[node name="BlockInteractionComponent" type="Node" parent="."]
+script = ExtResource("6_blockint")
+reach_distance = 5.0
+held_block_id = 1
+server_tolerance = 2.0
